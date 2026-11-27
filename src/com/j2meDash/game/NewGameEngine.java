@@ -64,12 +64,15 @@ public class NewGameEngine extends GameCanvas implements Runnable {
     public static spider spiderGM;
     public static swing swingGM;
 
+    public static int screenW = 0;
+    public static int screenH = 0;
+
     // gameplay variables
     public static byte playerGamemode = 0x02;
-    public static int playerX = 80; // 0 <= x <= 240 (w)
-    public static int playerY = 200; // 0 <= y <= 400 (h)
+    public static int playerX = 80;
+    public static int playerY = (screenH+320)/2;
     public static int playerPrintingX = 80;
-    public static int playerPrintingY = 200;
+    public static int playerPrintingY = (screenH+320)/2;
     public static int playerWHazard = 20; 
     public static int playerHHazard = 20;
     public static int playerWBody = 6;
@@ -122,14 +125,14 @@ public class NewGameEngine extends GameCanvas implements Runnable {
         printer.drawBackground(g);
         printer.printObject_fixed(g);
 
-        gm.changeGamemode((byte)0x02);
+        gm.changeGamemode((byte)0x01);
         while (isRunning) {
             fps.limitFPS(60);
 
             printer.drawBackgroundMoving(g);
             printer.printObject_moving(g, 3);
 
-            shipGM.update(g, playerNormalSize, playerNormalGravity);
+            cubeGM.update(g, playerNormalSize, playerNormalGravity);
 
             playerX += 3;
 
@@ -153,6 +156,11 @@ public class NewGameEngine extends GameCanvas implements Runnable {
 
             flushGraphics();
         }
+    }
+
+    public void getDimensions() {
+        screenW = getWidth();
+        screenH = getHeight();
     }
 
     // POINTERS

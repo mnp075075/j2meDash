@@ -10,6 +10,7 @@ import javax.microedition.lcdui.game.*;
 public class cube extends GameCanvas implements inputHandler {
     private MainApp mainApp;
     private NewGameEngine ge = new NewGameEngine(mainApp);
+    private gameMechanics gm = new gameMechanics(mainApp);
     private boolean isTouching = false;
     private double degrees = 0.0;
     private boolean isJumping = false;
@@ -33,8 +34,25 @@ public class cube extends GameCanvas implements inputHandler {
     }
     
     public void update(Graphics g, boolean normal_size, boolean normal_gravity) {
-        // TODO: Remember to remake the new logic here
+        /*
+        degrees = degrees % 360;
+        if (NewGameEngine.playerFloored || NewGameEngine.playerGrounded) {
+
+        } else {
+            if (isJumping) {
+                int dy = graph_value[frameCount % 15];
+                NewGameEngine.playerPrintingY += (normal_gravity) ? ((frameCount < 15) ? -dy : dy) : ((frameCount < 15) ? dy : -dy);
+                NewGameEngine.playerY += (normal_gravity) ? ((frameCount < 15) ? -dy : dy) : ((frameCount < 15) ? dy : -dy);
+                if (++frameCount >= 30) {
+                    frameCount = 0;
+                    isJumping = false;
+                }
+                degrees += 6.0;
+                cubeIcon = gm.rotateSprite(origIcon, degrees);   
+            }
+        }
         g.drawImage(cubeIcon, NewGameEngine.playerPrintingX, NewGameEngine.playerPrintingY, Graphics.BOTTOM | Graphics.RIGHT);
+        */
     }
     
     public void pointerPressed(int x, int y) {

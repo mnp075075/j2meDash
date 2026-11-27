@@ -104,6 +104,7 @@ public class MainApp extends MIDlet implements CommandListener {
 	
 	public void startApp() {
 		newGameEngine = new NewGameEngine(this);
+		newGameEngine.getDimensions();
 		show(newGameEngine);
 	}
 	

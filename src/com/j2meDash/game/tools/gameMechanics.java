@@ -71,38 +71,6 @@ public class gameMechanics {
         }
     }
 
-    public void updateGamemode(byte gamemode) {
-        switch (gamemode) {
-            case 0x01:
-                
-                break;
-            case 0x02:
-                
-                break;
-            case 0x03:
-                
-                break;
-            case 0x04:
-                
-                break;
-            case 0x05:
-                
-                break;
-            case 0x06:
-                
-                break;
-            case 0x07:
-                
-                break;
-            case 0x08:
-                
-                break;
-            default: 
-                System.out.println("[ERROR/updateGamemode()] Invalid gamemode: " + gamemode);
-                break;
-        }
-    }
-
     public void startPosition(int x, int y) {
         if (x < 0) System.out.println("[ERROR/startPosition()] Argument x=" + x + " is smaller than 0");
         else {
