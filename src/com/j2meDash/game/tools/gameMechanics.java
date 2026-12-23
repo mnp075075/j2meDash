@@ -66,7 +66,7 @@ public class gameMechanics {
                 System.out.println("[INFO/changeGamemode()] Changed gamemode to [SWING] with byte number: " + gamemode);
                 break;
             default: 
-                System.out.println("[ERROR/changeGamemode()] Invalid gamemode: " + gamemode);
+                System.out.println("[ERROR/changeGamemode()] Unhandled Exception: gamemode=" + gamemode + " invalid");
                 break;
         }
     }
@@ -140,37 +140,30 @@ public class gameMechanics {
     }
 
     public Image mirrorSprite(Image srcImg, int orientation) {
+        int width = srcImg.getWidth();
+        int height = srcImg.getHeight();
+        int[] argb = new int[width * height];
+        srcImg.getRGB(argb, 0, width, 0, 0, width, height);
         if (orientation == HORIZONTAL) {
-            int counter = 0;
-            int[] srcPixels = new int[srcImg.getWidth() * srcImg.getHeight()];
-            srcImg.getRGB(srcPixels, 0, srcImg.getWidth(), 0, 0, srcImg.getWidth(), srcImg.getHeight());
-            int[][] _2dSrcPixels = new int[srcImg.getHeight()][srcImg.getWidth()];
-            for (int i = 0; i < srcImg.getHeight(); i++) {
-                for (int j = 0; j < srcImg.getWidth(); j++) {
-                    _2dSrcPixels[i][j] = srcPixels[counter];
-                    counter++;
+            for (int y_axis = 0; y_axis < height; y_axis++) {
+                for (int x_axis = 0; x_axis < width/2; x_axis++) {
+                    int temp = argb[y_axis * width + x_axis];
+                    argb[y_axis * width + x_axis] = argb[(y_axis + 1) * width - x_axis - 1];
+                    argb[(y_axis + 1) * width - x_axis - 1] = temp;
                 }
             }
-            for (int i = 0; i < srcImg.getHeight(); i++) {
-                for (int j = 0; j < srcImg.getWidth()/2; j++) {
-                    int temp = _2dSrcPixels[i][j];
-                    _2dSrcPixels[i][j] = _2dSrcPixels[i][_2dSrcPixels[i].length-j-1];
-                    _2dSrcPixels[i][_2dSrcPixels[i].length-j-1] = temp;
-                }
-            }
-            counter = 0;
-            int[] distPixels = new int[srcImg.getWidth() * srcImg.getHeight()];
-            for (int i = 0; i < srcImg.getHeight(); i++) {
-                for (int j = 0; j < srcImg.getWidth(); j++) {
-                    distPixels[counter] = _2dSrcPixels[i][j];
-                    counter++;
-                }
-            }
-            return Image.createRGBImage(distPixels, srcImg.getWidth(), srcImg.getHeight(), true);
+            return Image.createRGBImage(argb, width, height, true);
         } else if (orientation == VERTICAL) {
-            return null;
+            for (int y_axis = 0; y_axis < height/2; y_axis++) {
+                for (int x_axis = 0; x_axis < width; x_axis++) {
+                    int temp = argb[y_axis * width + x_axis];
+                    argb[y_axis * width + x_axis] = argb[(width - y_axis - 1)*width + x_axis];
+                    argb[(width - y_axis - 1)*width + x_axis] = temp;
+                }
+            }
+            return Image.createRGBImage(argb, width, height, true);
         } else {
-            System.out.println("[ERROR/mirrorSprite()] Argument orientation=" + orientation + " is invalid");
+            System.out.println("[ERROR/mirrorSprite()] Unhandled Exception: orientation=" + orientation + " invalid");
             return null;
         }
     }
@@ -194,30 +187,74 @@ public class gameMechanics {
         boolean valueBody = pBodyLeft <= objectRight && pBodyRight >= objectLeft && pBodyTop <= objectBottom && pBodyBottom >= objectTop;
         boolean valueHazard = pHazardLeft <= objectRight && pHazardRight >= objectLeft && pHazardTop <= objectBottom && pHazardBottom >= objectTop;
 
-        if (objectID == 0x02) {
+        if (objectID == 0x02) { // TODO: replace this with the group of hazardous objects
             if (valueHazard) {
                 System.out.println("[INFO/player] Player has died (Hazard hitbox)");
                 mainApp.show(gameOver);
             }
-        } else if (objectID == 0x01) {
+        } else if (objectID == 0x01) { // TODO: replace this with the group of non-hazardous objects
             if (valueBody) {
                 System.out.println("[INFO/player] Player has died (Body hitbox)");
                 if (gameOver == null) gameOver = new GameOverScreen(mainApp);
                 mainApp.show(gameOver);
-            } else if (NewGameEngine.playerGamemode == 0x02 && pBodyTop > objectBottom) {
+            } else if (pBodyTop > objectBottom) {
                 if (objectBottom > pHazardTop) {
-                    NewGameEngine.playerY += (NewGameEngine.playerInbound) ? (objectBottom - pHazardTop) : 0;
-                    NewGameEngine.playerPrintingY += (NewGameEngine.playerInbound) ? (objectBottom - pHazardTop) : 0;
+                    switch (NewGameEngine.playerGamemode) {
+                        case 0x01: // cube
+                            NewGameEngine.playerY += objectBottom - pHazardTop;
+                            NewGameEngine.playerPrintingY += objectBottom - pHazardTop;
+                            break;
+                        case 0x02: // ship
+                            NewGameEngine.playerY += (NewGameEngine.playerInbound) ? (objectBottom - pHazardTop) : 0;
+                            NewGameEngine.playerPrintingY += (NewGameEngine.playerInbound) ? (objectBottom - pHazardTop) : 0;
+                            break;
+                        case 0x03: // ball
+                            break;
+                        case 0x04: // ufo
+                            break;
+                        case 0x05: // wave
+                            break;
+                        case 0x06: // robot
+                            break;
+                        case 0x07: // spider
+                            break;
+                        case 0x08: // swing
+                            break;
+                        default:
+                            System.err.println("[ERROR/checkCollision()] Unhandled Exception: NewGameEngine.playerGamemode out of bounds");
+                    }
                     NewGameEngine.playerCeiled = NewGameEngine.playerInbound;
                 } else {
                     if (!NewGameEngine.playerInbound) NewGameEngine.playerInbound = true;
                     if (pHazardLeft > objectRight) NewGameEngine.playerInbound = false;
                     NewGameEngine.playerGrounded = NewGameEngine.playerInbound && objectBottom == pHazardTop && pHazardLeft <= objectRight && pHazardRight >= objectLeft;
                 }
-            } else if (NewGameEngine.playerGamemode == 0x02 && pBodyBottom < objectTop) {
+            } else if (pBodyBottom < objectTop) {
                 if (objectTop < pHazardBottom) {
-                    NewGameEngine.playerY -= (NewGameEngine.playerInbound) ? (pHazardBottom - objectTop) : 0;
-                    NewGameEngine.playerPrintingY -= (NewGameEngine.playerInbound) ? (pHazardBottom - objectTop) : 0;
+                    switch (NewGameEngine.playerGamemode) {
+                        case 0x01: // cube
+                            NewGameEngine.playerY -= pHazardBottom - objectTop;
+                            NewGameEngine.playerPrintingY -= pHazardBottom - objectTop;
+                            break;
+                        case 0x02: // ship
+                            NewGameEngine.playerY -= (NewGameEngine.playerInbound) ? (pHazardBottom - objectTop) : 0;
+                        NewGameEngine.playerPrintingY -= (NewGameEngine.playerInbound) ? (pHazardBottom - objectTop) : 0;
+                            break;
+                        case 0x03: // ball
+                            break;
+                        case 0x04: // ufo
+                            break;
+                        case 0x05: // wave
+                            break;
+                        case 0x06: // robot
+                            break;
+                        case 0x07: // spider
+                            break;
+                        case 0x08: // swing
+                            break;
+                        default:
+                            System.err.println("[ERROR/checkCollision()] Unhandled Exception: NewGameEngine.playerGamemode out of bounds");
+                    }
                     NewGameEngine.playerGrounded = NewGameEngine.playerInbound;
                 } else {
                     if (!NewGameEngine.playerInbound) NewGameEngine.playerInbound = true;

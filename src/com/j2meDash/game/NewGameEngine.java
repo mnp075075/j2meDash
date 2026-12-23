@@ -70,9 +70,9 @@ public class NewGameEngine extends GameCanvas implements Runnable {
     // gameplay variables
     public static byte playerGamemode = 0x02;
     public static int playerX = 80;
-    public static int playerY = (screenH+320)/2;
+    public static int playerY = 0;
     public static int playerPrintingX = 80;
-    public static int playerPrintingY = (screenH+320)/2;
+    public static int playerPrintingY = 0;
     public static int playerWHazard = 20; 
     public static int playerHHazard = 20;
     public static int playerWBody = 6;
@@ -161,6 +161,11 @@ public class NewGameEngine extends GameCanvas implements Runnable {
     public void getDimensions() {
         screenW = getWidth();
         screenH = getHeight();
+    }
+
+    public void getPlayerYValues() {
+        playerY = (screenH+320)/2;
+        playerPrintingY = (screenH+320)/2;
     }
 
     // POINTERS
